@@ -467,6 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
             phone: "+1 (555) 019-2834",
             email: "alex.morgan@example.com",
             linkedin: "linkedin.com/in/alexmorgan-dev",
+            github: "github.com/alexmorgan-dev",
             location: "San Francisco, CA",
             summary: "Innovative Senior Software Engineer with 7+ years of experience designing scalable microservices, cloud-native backend systems, and modern web applications. Passionate about system architecture, high-performance web APIs, and developer tooling.",
             skills: "Python, FastAPI, JavaScript, TypeScript, React, Node.js, Docker, Kubernetes, AWS, PostgreSQL, Redis, CI/CD, Git, GraphQL",

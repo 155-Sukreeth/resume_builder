@@ -87,9 +87,16 @@
 
         .resume-right { width: 68%; padding: 20px 30px; color: var(--right-col-text); }
         .right-title { color: var(--accent-color); font-size: 15px; font-weight: 400; margin-bottom: 8px; }
-        .contact-info { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; font-size: 10px; color: #666; }
-        .contact-item { display: flex; align-items: center; gap: 5px; }
-        
+        .contact-info { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 6px 16px; 
+            margin-bottom: 15px; 
+            font-size: 10.5px; 
+            color: #4b5563; 
+            align-items: center;
+        }
+
         .right-section { margin-bottom: 15px; }
         .right-section h2 {
             font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; color: #555; text-transform: uppercase;
@@ -111,17 +118,34 @@
         .right-item-extra { font-size: 10px; color: #666; margin-top: 3px; }
 
         .left-item-title i, .right-item-title i {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             width: 14px;
-            text-align: center;
+            height: 14px;
             margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        .contact-item {
+            display: inline-flex;
+            align-items: center;
         }
 
         .contact-item i {
-            display: inline-block;
-            width: 12px;
-            text-align: center;
-            margin-right: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            font-size: 11px;
+            margin-right: 5px;
+            flex-shrink: 0;
+            color: #4b5563;
+        }
+
+        .contact-item span {
+            line-height: 1;
         }
 
         @page { size: A4; margin: 0; }
@@ -211,10 +235,11 @@
             <h2 class="right-title">{{ title if title else 'Job Title' }}</h2>
             
             <div class="contact-info">
-                {% if phone %}<span class="contact-item"><i class="fa-solid fa-phone"></i> <span>{{ phone }}</span></span>{% endif %}
-                {% if email %}<span class="contact-item"><i class="fa-solid fa-envelope"></i> <span>{{ email }}</span></span>{% endif %}
-                {% if linkedin %}<span class="contact-item"><i class="fa-brands fa-linkedin"></i> <span>{{ linkedin }}</span></span>{% endif %}
-                {% if location %}<span class="contact-item"><i class="fa-solid fa-location-dot"></i> <span>{{ location }}</span></span>{% endif %}
+                {% if phone %}<span class="contact-item"><i class="fa-solid fa-phone"></i><span>{{ phone }}</span></span>{% endif %}
+                {% if email %}<span class="contact-item"><i class="fa-solid fa-envelope"></i><span>{{ email }}</span></span>{% endif %}
+                {% if linkedin %}<span class="contact-item"><i class="fa-brands fa-linkedin"></i><span>{{ linkedin }}</span></span>{% endif %}
+                {% if github %}<span class="contact-item"><i class="fa-brands fa-github"></i><span>{{ github }}</span></span>{% endif %}
+                {% if location %}<span class="contact-item"><i class="fa-solid fa-location-dot"></i><span>{{ location }}</span></span>{% endif %}
             </div>
 
             {% if summary %}

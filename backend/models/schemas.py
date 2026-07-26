@@ -8,6 +8,7 @@ class ResumeData(BaseModel):
     phone: Optional[str] = ""
     email: Optional[str] = ""
     linkedin: Optional[str] = ""
+    github: Optional[str] = ""
     location: Optional[str] = ""
     summary: Optional[str] = ""
     skills: Optional[str] = ""
