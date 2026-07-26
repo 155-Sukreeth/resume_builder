@@ -21,6 +21,102 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeMode = 'form'; // 'form' or 'json'
     let debounceTimer;
 
+    // --- Tab Navigation Setup ---
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    const tabsBar = document.getElementById('form-tabs-container');
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetTab = btn.getAttribute('data-tab');
+            tabButtons.forEach(b => b.classList.remove('active'));
+            tabPanes.forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(targetTab).classList.add('active');
+        });
+    });
+
+    // --- Skill Tag Manager ---
+    const skillInputField = document.getElementById('skill-input-field');
+    const skillTagsList = document.getElementById('skill-tags-list');
+    const skillsHiddenInput = document.getElementById('skills');
+
+    function renderSkillTags() {
+        skillTagsList.innerHTML = '';
+        const skillsArray = (resumeData.skills || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(s => s.length > 0);
+
+        skillsArray.forEach((skill, index) => {
+            const pill = document.createElement('span');
+            pill.className = 'skill-tag';
+            pill.innerHTML = `${escapeHtml(skill)} <span class="remove-tag" data-index="${index}">&times;</span>`;
+            skillTagsList.appendChild(pill);
+        });
+
+        skillsHiddenInput.value = resumeData.skills || '';
+    }
+
+    function addSkill(skillName) {
+        const clean = skillName.trim();
+        if (!clean) return;
+        const currentSkills = (resumeData.skills || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(s => s.length > 0);
+
+        if (!currentSkills.includes(clean)) {
+            currentSkills.push(clean);
+            resumeData.skills = currentSkills.join(', ');
+            renderSkillTags();
+            triggerPreviewUpdate();
+        }
+    }
+
+    function removeSkill(index) {
+        const currentSkills = (resumeData.skills || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(s => s.length > 0);
+
+        if (index >= 0 && index < currentSkills.length) {
+            currentSkills.splice(index, 1);
+            resumeData.skills = currentSkills.join(', ');
+            renderSkillTags();
+            triggerPreviewUpdate();
+        }
+    }
+
+    skillInputField.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            addSkill(skillInputField.value);
+            skillInputField.value = '';
+        } else if (e.key === 'Backspace' && skillInputField.value === '') {
+            const currentSkills = (resumeData.skills || '')
+                .split(',')
+                .map(s => s.trim())
+                .filter(s => s.length > 0);
+            if (currentSkills.length > 0) {
+                removeSkill(currentSkills.length - 1);
+            }
+        }
+    });
+
+    skillTagsList.addEventListener('click', (e) => {
+        if (e.target.classList.contains('remove-tag')) {
+            const index = parseInt(e.target.getAttribute('data-index'), 10);
+            removeSkill(index);
+        }
+    });
+
+    document.getElementById('skills-tags-container').addEventListener('click', (e) => {
+        if (e.target !== skillInputField && !e.target.classList.contains('remove-tag')) {
+            skillInputField.focus();
+        }
+    });
+
     // Load Draft on startup
     fetch('/api/draft')
         .then(res => res.json())
@@ -28,9 +124,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data && Object.keys(data).length > 0) {
                 resumeData = data;
             } else {
-                fillSampleData(false); // Fill sample data by default if empty
+                fillSampleData(false);
             }
             populateForm();
+            renderSkillTags();
             updateJsonView();
             triggerPreviewUpdate();
         })
@@ -38,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.log('No backend found or no draft exists.', err);
             fillSampleData(false);
             populateForm();
+            renderSkillTags();
             updateJsonView();
             triggerPreviewUpdate();
         });
@@ -58,9 +156,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mode === 'form') {
             formBtn.classList.add('active');
             jsonBtn.classList.remove('active');
-            // Try parsing JSON first if coming from JSON mode
             syncFromJsonToState();
             populateForm();
+            renderSkillTags();
+            tabsBar.style.display = 'flex';
             formView.style.display = 'block';
             jsonView.style.display = 'none';
         } else {
@@ -68,6 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
             formBtn.classList.remove('active');
             collectDynamicData();
             updateJsonView();
+            tabsBar.style.display = 'none';
             formView.style.display = 'none';
             jsonView.style.display = 'block';
         }
@@ -101,7 +201,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Live JSON editing inside textarea
     jsonTextarea.addEventListener('input', () => {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
@@ -109,7 +208,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 400);
     });
 
-    // Format JSON Button
     document.getElementById('format-json-btn').addEventListener('click', () => {
         if (syncFromJsonToState()) {
             jsonTextarea.value = JSON.stringify(resumeData, null, 2);
@@ -145,6 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const imported = JSON.parse(evt.target.result);
                 resumeData = imported;
                 populateForm();
+                renderSkillTags();
                 updateJsonView();
                 triggerPreviewUpdate();
                 alert('JSON Resume data imported successfully!');
@@ -160,6 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('sample-data-btn').addEventListener('click', () => {
         fillSampleData(true);
         populateForm();
+        renderSkillTags();
         updateJsonView();
         triggerPreviewUpdate();
     });
@@ -250,6 +350,9 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('input', (e) => {
             const field = e.target.getAttribute('data-field');
             resumeData[field] = e.target.value;
+            if (field === 'skills') {
+                renderSkillTags();
+            }
             triggerPreviewUpdate();
         });
     });
@@ -306,7 +409,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addListSection = (type, title) => {
-        const container = document.getElementById('dynamic-sections');
+        const targetContainerId = (type === 'experience' || type === 'education') 
+            ? 'dynamic-sections-exp-edu' 
+            : 'dynamic-sections-projects-extras';
+
+        const container = document.getElementById(targetContainerId);
+        if (!container) return;
+
         let groupDiv = document.getElementById(`editor-group-${type}`);
         if (!groupDiv) {
             groupDiv = document.createElement('div');
@@ -411,24 +520,41 @@ document.addEventListener('DOMContentLoaded', () => {
             achievements: 'Achievement'
         };
 
-        const container = document.getElementById('dynamic-sections');
-        container.innerHTML = '';
+        const expEduContainer = document.getElementById('dynamic-sections-exp-edu');
+        const projExtrasContainer = document.getElementById('dynamic-sections-projects-extras');
+        if (expEduContainer) expEduContainer.innerHTML = '';
+        if (projExtrasContainer) projExtrasContainer.innerHTML = '';
 
         if (resumeData.sections) {
             Object.keys(resumeData.sections).forEach(type => {
                 const items = resumeData.sections[type];
                 if (items && items.length > 0) {
-                    let groupDiv = document.createElement('div');
-                    groupDiv.id = `editor-group-${type}`;
-                    groupDiv.className = 'form-section';
-                    groupDiv.innerHTML = `<h3>${titles[type] || type}</h3><div class="items-list"></div><button class="btn btn-secondary btn-sm mt-2" onclick="addItemToSection('${type}')">+ Add Item</button>`;
-                    container.appendChild(groupDiv);
+                    const targetContainer = (type === 'experience' || type === 'education') 
+                        ? expEduContainer 
+                        : projExtrasContainer;
+                    
+                    if (targetContainer) {
+                        let groupDiv = document.createElement('div');
+                        groupDiv.id = `editor-group-${type}`;
+                        groupDiv.className = 'form-section';
+                        groupDiv.innerHTML = `<h3>${titles[type] || type}</h3><div class="items-list"></div><button class="btn btn-secondary btn-sm mt-2" onclick="addItemToSection('${type}')">+ Add Item</button>`;
+                        targetContainer.appendChild(groupDiv);
 
-                    items.forEach(item => {
-                        window.addItemToSection(type, item);
-                    });
+                        items.forEach(item => {
+                            window.addItemToSection(type, item);
+                        });
+                    }
                 }
             });
         }
+    }
+
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 });
