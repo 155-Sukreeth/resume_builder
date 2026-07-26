@@ -11,4 +11,6 @@ class ResumeData(BaseModel):
     location: Optional[str] = ""
     summary: Optional[str] = ""
     skills: Optional[str] = ""
+    primary_color: Optional[str] = "#0A5B5A"
+    accent_color: Optional[str] = "#1abfbf"
     sections: Dict[str, List[Dict[str, Any]]] = {}
