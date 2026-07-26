@@ -670,6 +670,9 @@ document.addEventListener('DOMContentLoaded', () => {
             headerTitleText.textContent = `New ${type.charAt(0).toUpperCase() + type.slice(1)}`;
         }
 
+        // Initialize Interactive Bullet Manager for description
+        setupBulletsManager(editorDiv, data ? data.desc : '');
+
         headerDiv.addEventListener('click', (e) => {
             if (e.target.closest('.item-action-btn')) return;
             editorDiv.classList.toggle('collapsed');
@@ -710,17 +713,150 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        editorDiv.querySelectorAll('input, textarea').forEach(inp => {
+        editorDiv.querySelectorAll('input:not(.bullet-input-field)').forEach(inp => {
             inp.addEventListener('input', () => {
                 triggerPreviewUpdate();
             });
         });
 
-        listContainer.appendChild(clone);
+        if (!data && listContainer.firstChild) {
+            listContainer.insertBefore(clone, listContainer.firstChild);
+        } else {
+            listContainer.appendChild(clone);
+        }
+
         if (!data) {
             triggerPreviewUpdate();
         }
     };
+
+    function setupBulletsManager(editorDiv, initialDesc = '') {
+        const bulletsList = editorDiv.querySelector('.bullets-list');
+        const addBulletBtn = editorDiv.querySelector('.add-bullet-btn');
+        const hiddenDescInput = editorDiv.querySelector('.item-desc');
+
+        if (!bulletsList || !addBulletBtn || !hiddenDescInput) return;
+
+        bulletsList.innerHTML = '';
+
+        let lines = (initialDesc || '')
+            .split('\n')
+            .map(l => l.trim().replace(/^[-•*]\s*/, ''))
+            .filter(l => l.length > 0);
+
+        if (lines.length === 0) {
+            lines = [''];
+        }
+
+        lines.forEach(text => {
+            createBulletRow(text);
+        });
+
+        updateHiddenDesc(false);
+
+        // Prepend new bullet to top/beginning of list when clicking Add Bullet
+        addBulletBtn.addEventListener('click', () => {
+            const newRow = createBulletRow('', true);
+            const input = newRow.querySelector('.bullet-input-field');
+            if (input) input.focus();
+            updateHiddenDesc();
+        });
+
+        function createBulletRow(text = '', prependAtStart = false) {
+            const row = document.createElement('div');
+            row.className = 'bullet-item-row';
+            row.innerHTML = `
+                <span class="bullet-dot">•</span>
+                <input type="text" class="bullet-input-field" placeholder="Describe your achievement or responsibility..." value="${escapeHtml(text)}">
+                <div class="bullet-actions">
+                    <button type="button" class="bullet-btn move-up-bullet" title="Move Up"><i class="fa-solid fa-chevron-up"></i></button>
+                    <button type="button" class="bullet-btn move-down-bullet" title="Move Down"><i class="fa-solid fa-chevron-down"></i></button>
+                    <button type="button" class="bullet-btn remove-bullet" title="Delete"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            `;
+
+            const input = row.querySelector('.bullet-input-field');
+
+            input.addEventListener('input', () => {
+                updateHiddenDesc();
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const newRow = createBulletRow('');
+                    if (row.nextElementSibling) {
+                        bulletsList.insertBefore(newRow, row.nextElementSibling);
+                    } else {
+                        bulletsList.appendChild(newRow);
+                    }
+                    const newInp = newRow.querySelector('.bullet-input-field');
+                    if (newInp) newInp.focus();
+                    updateHiddenDesc();
+                } else if (e.key === 'Backspace' && input.value === '') {
+                    if (bulletsList.children.length > 1) {
+                        e.preventDefault();
+                        const prevRow = row.previousElementSibling || row.nextElementSibling;
+                        row.remove();
+                        if (prevRow) {
+                            const prevInp = prevRow.querySelector('.bullet-input-field');
+                            if (prevInp) prevInp.focus();
+                        }
+                        updateHiddenDesc();
+                    }
+                }
+            });
+
+            row.querySelector('.move-up-bullet').addEventListener('click', () => {
+                const prev = row.previousElementSibling;
+                if (prev) {
+                    bulletsList.insertBefore(row, prev);
+                    updateHiddenDesc();
+                }
+            });
+
+            row.querySelector('.move-down-bullet').addEventListener('click', () => {
+                const next = row.nextElementSibling;
+                if (next) {
+                    bulletsList.insertBefore(next, row);
+                    updateHiddenDesc();
+                }
+            });
+
+            row.querySelector('.remove-bullet').addEventListener('click', () => {
+                if (bulletsList.children.length > 1) {
+                    row.remove();
+                } else {
+                    input.value = '';
+                }
+                updateHiddenDesc();
+            });
+
+            if (prependAtStart && bulletsList.firstChild) {
+                bulletsList.insertBefore(row, bulletsList.firstChild);
+            } else {
+                bulletsList.appendChild(row);
+            }
+            return row;
+        }
+
+        function updateHiddenDesc(trigger = true) {
+            const bulletInputs = bulletsList.querySelectorAll('.bullet-input-field');
+            const bulletTexts = Array.from(bulletInputs)
+                .map(inp => inp.value.trim())
+                .filter(t => t.length > 0);
+
+            if (bulletTexts.length > 0) {
+                hiddenDescInput.value = bulletTexts.map(t => `- ${t}`).join('\n');
+            } else {
+                hiddenDescInput.value = '';
+            }
+
+            if (trigger) {
+                triggerPreviewUpdate();
+            }
+        }
+    }
 
     function getHeaderTitlePreview(title, subtitle, type) {
         if (title && subtitle) return `${title} @ ${subtitle}`;

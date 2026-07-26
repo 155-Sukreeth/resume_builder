@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resume Builder</title>
-    <link rel="stylesheet" href="css/style.css?v=1.2">
+    <link rel="stylesheet" href="css/style.css?v=1.4">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -317,7 +317,11 @@
                 </div>
                 <div class="form-group">
                     <label>Description / Bullet Points</label>
-                    <textarea class="item-desc" rows="3" placeholder="Bullet points starting with '-'"></textarea>
+                    <div class="bullets-manager-wrapper">
+                        <button type="button" class="add-bullet-btn"><i class="fa-solid fa-plus"></i> Add Bullet Point</button>
+                        <div class="bullets-list"></div>
+                    </div>
+                    <input type="hidden" class="item-desc">
                 </div>
                 <div class="form-group">
                     <label>Extra Detail (Optional)</label>
