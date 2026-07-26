@@ -174,51 +174,72 @@
     
     <!-- Template for list items in editor -->
     <template id="list-item-template">
-        <div class="form-group list-item-editor">
+        <div class="list-item-editor">
             <div class="list-item-header">
-                <span class="item-title-label">Item</span>
-                <button class="remove-btn" onclick="this.closest('.list-item-editor').remove(); triggerPreviewUpdate();"><i class="fa-solid fa-trash"></i></button>
+                <div class="item-header-title">
+                    <i class="item-icon-display fa-solid fa-briefcase"></i>
+                    <span class="header-text-preview">New Item</span>
+                </div>
+                <div class="item-actions">
+                    <button type="button" class="item-action-btn move-up-btn" title="Move Up"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button type="button" class="item-action-btn move-down-btn" title="Move Down"><i class="fa-solid fa-arrow-down"></i></button>
+                    <button type="button" class="item-action-btn delete-btn" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    <span class="item-action-btn"><i class="fa-solid fa-chevron-down chevron-icon"></i></span>
+                </div>
             </div>
-            <select class="item-icon" style="margin-bottom: 8px;">
-                <optgroup label="General">
-                    <option value="">No Icon</option>
-                    <option value="fa-solid fa-trophy">Trophy</option>
-                    <option value="fa-solid fa-certificate">Certificate</option>
-                    <option value="fa-solid fa-award">Award</option>
-                    <option value="fa-solid fa-star">Star</option>
-                    <option value="fa-solid fa-briefcase">Briefcase</option>
-                    <option value="fa-solid fa-graduation-cap">Graduation Cap</option>
-                </optgroup>
-                <optgroup label="Tech & AI">
-                    <option value="fa-solid fa-cloud">Cloud</option>
-                    <option value="fa-solid fa-database">Database</option>
-                    <option value="fa-solid fa-server">Server</option>
-                    <option value="fa-solid fa-network-wired">Network</option>
-                    <option value="fa-solid fa-microchip">Microchip</option>
-                    <option value="fa-solid fa-robot">Robot (AI)</option>
-                    <option value="fa-solid fa-brain">Brain (AI)</option>
-                    <option value="fa-solid fa-code">Code</option>
-                    <option value="fa-solid fa-laptop-code">Laptop</option>
-                    <option value="fa-solid fa-cogs">Gears</option>
-                    <option value="fa-solid fa-chart-line">Chart</option>
-                </optgroup>
-                <optgroup label="Brands">
-                    <option value="fa-brands fa-python">Python</option>
-                    <option value="fa-brands fa-aws">AWS</option>
-                    <option value="fa-brands fa-docker">Docker</option>
-                    <option value="fa-brands fa-github">GitHub</option>
-                </optgroup>
-            </select>
-            <input type="text" class="item-title" placeholder="Title">
-            <input type="text" class="item-subtitle" placeholder="Subtitle / Company / Institution">
-            <div class="row">
-                <input type="text" class="item-date" placeholder="Date (e.g. 01/2023 - Present)">
-                <input type="text" class="item-location" placeholder="Location">
+            <div class="list-item-body">
+                <div class="form-group">
+                    <label>Icon</label>
+                    <button type="button" class="icon-select-trigger">
+                        <i class="selected-icon-preview fa-solid fa-briefcase"></i>
+                        <span class="selected-icon-label">Select Icon...</span>
+                    </button>
+                    <input type="hidden" class="item-icon" value="fa-solid fa-briefcase">
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" class="item-title" placeholder="Job Title / Degree / Project Name">
+                </div>
+                <div class="form-group">
+                    <label>Subtitle / Company / School</label>
+                    <input type="text" class="item-subtitle" placeholder="Company Name / Institution">
+                </div>
+                <div class="row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Date</label>
+                        <input type="text" class="item-date" placeholder="01/2023 - Present">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Location</label>
+                        <input type="text" class="item-location" placeholder="San Francisco, CA">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description / Bullet Points</label>
+                    <textarea class="item-desc" rows="3" placeholder="Bullet points starting with '-'"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Extra Detail (Optional)</label>
+                    <input type="text" class="item-extra" placeholder="Tech stack, GPA, or Prize detail">
+                </div>
             </div>
-            <textarea class="item-desc" rows="3" placeholder="Description or bullet points (use '-' for bullets)"></textarea>
-            <input type="text" class="item-extra" placeholder="GPA / Extra detail (optional)">
         </div>
     </template>
+
+    <!-- Visual Icon Picker Modal -->
+    <div id="icon-picker-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-icons"></i> Choose an Icon</h3>
+                <button type="button" class="modal-close-btn" id="close-icon-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="icon-grid" id="icon-grid-container">
+                    <!-- Icon options dynamically populated -->
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="js/app.js"></script>
 </body>

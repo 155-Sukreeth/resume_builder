@@ -20,6 +20,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let activeMode = 'form'; // 'form' or 'json'
     let debounceTimer;
+    let activeIconTargetItem = null;
+
+    // FontAwesome Icons Catalog for Visual Icon Picker
+    const iconCatalog = [
+        { class: 'fa-solid fa-briefcase', name: 'Briefcase' },
+        { class: 'fa-solid fa-graduation-cap', name: 'Graduation' },
+        { class: 'fa-solid fa-trophy', name: 'Trophy' },
+        { class: 'fa-solid fa-certificate', name: 'Certificate' },
+        { class: 'fa-solid fa-award', name: 'Award' },
+        { class: 'fa-solid fa-star', name: 'Star' },
+        { class: 'fa-solid fa-cloud', name: 'Cloud' },
+        { class: 'fa-solid fa-database', name: 'Database' },
+        { class: 'fa-solid fa-server', name: 'Server' },
+        { class: 'fa-solid fa-network-wired', name: 'Network' },
+        { class: 'fa-solid fa-microchip', name: 'Microchip' },
+        { class: 'fa-solid fa-robot', name: 'Robot' },
+        { class: 'fa-solid fa-brain', name: 'Brain' },
+        { class: 'fa-solid fa-code', name: 'Code' },
+        { class: 'fa-solid fa-laptop-code', name: 'Laptop' },
+        { class: 'fa-solid fa-cogs', name: 'Gears' },
+        { class: 'fa-solid fa-chart-line', name: 'Chart' },
+        { class: 'fa-brands fa-python', name: 'Python' },
+        { class: 'fa-brands fa-aws', name: 'AWS' },
+        { class: 'fa-brands fa-docker', name: 'Docker' },
+        { class: 'fa-brands fa-github', name: 'GitHub' }
+    ];
 
     // --- Tab Navigation Setup ---
     const tabButtons = document.querySelectorAll('.tab-btn');
@@ -116,6 +142,45 @@ document.addEventListener('DOMContentLoaded', () => {
             skillInputField.focus();
         }
     });
+
+    // --- Visual Icon Picker Modal ---
+    const iconModal = document.getElementById('icon-picker-modal');
+    const iconGridContainer = document.getElementById('icon-grid-container');
+    const closeIconModalBtn = document.getElementById('close-icon-modal-btn');
+
+    // Populate Icon Grid
+    iconCatalog.forEach(iconItem => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'icon-option-btn';
+        btn.innerHTML = `<i class="${iconItem.class}"></i><span>${iconItem.name}</span>`;
+        btn.addEventListener('click', () => {
+            if (activeIconTargetItem) {
+                const hiddenInput = activeIconTargetItem.querySelector('.item-icon');
+                const triggerPreview = activeIconTargetItem.querySelector('.selected-icon-preview');
+                const triggerLabel = activeIconTargetItem.querySelector('.selected-icon-label');
+                const headerIcon = activeIconTargetItem.querySelector('.item-icon-display');
+
+                hiddenInput.value = iconItem.class;
+                triggerPreview.className = `selected-icon-preview ${iconItem.class}`;
+                triggerLabel.textContent = iconItem.name;
+                headerIcon.className = `item-icon-display ${iconItem.class}`;
+                triggerPreviewUpdate();
+            }
+            closeIconModal();
+        });
+        iconGridContainer.appendChild(btn);
+    });
+
+    closeIconModalBtn.addEventListener('click', closeIconModal);
+    iconModal.addEventListener('click', (e) => {
+        if (e.target === iconModal) closeIconModal();
+    });
+
+    function closeIconModal() {
+        iconModal.style.display = 'none';
+        activeIconTargetItem = null;
+    }
 
     // Load Draft on startup
     fetch('/api/draft')
@@ -436,18 +501,89 @@ document.addEventListener('DOMContentLoaded', () => {
         const editorDiv = clone.querySelector('.list-item-editor');
         editorDiv.dataset.type = type;
 
+        const headerDiv = editorDiv.querySelector('.list-item-header');
+        const headerTitleText = editorDiv.querySelector('.header-text-preview');
+        const headerIconDisplay = editorDiv.querySelector('.item-icon-display');
+        const iconSelectTrigger = editorDiv.querySelector('.icon-select-trigger');
+        const selectedIconPreview = editorDiv.querySelector('.selected-icon-preview');
+        const selectedIconLabel = editorDiv.querySelector('.selected-icon-label');
+        const hiddenIconInput = editorDiv.querySelector('.item-icon');
+
+        const titleInput = editorDiv.querySelector('.item-title');
+        const subtitleInput = editorDiv.querySelector('.item-subtitle');
+        const dateInput = editorDiv.querySelector('.item-date');
+        const locationInput = editorDiv.querySelector('.item-location');
+        const descInput = editorDiv.querySelector('.item-desc');
+        const extraInput = editorDiv.querySelector('.item-extra');
+
         if (data) {
-            editorDiv.querySelector('.item-icon').value = data.icon || '';
-            editorDiv.querySelector('.item-title').value = data.title || '';
-            editorDiv.querySelector('.item-subtitle').value = data.subtitle || '';
-            editorDiv.querySelector('.item-date').value = data.date || '';
-            editorDiv.querySelector('.item-location').value = data.location || '';
-            editorDiv.querySelector('.item-desc').value = data.desc || '';
-            editorDiv.querySelector('.item-extra').value = data.extra || '';
+            const iconClass = data.icon || 'fa-solid fa-briefcase';
+            hiddenIconInput.value = iconClass;
+            selectedIconPreview.className = `selected-icon-preview ${iconClass}`;
+            headerIconDisplay.className = `item-icon-display ${iconClass}`;
+            
+            const foundObj = iconCatalog.find(i => i.class === iconClass);
+            selectedIconLabel.textContent = foundObj ? foundObj.name : 'Select Icon...';
+
+            titleInput.value = data.title || '';
+            subtitleInput.value = data.subtitle || '';
+            dateInput.value = data.date || '';
+            locationInput.value = data.location || '';
+            descInput.value = data.desc || '';
+            extraInput.value = data.extra || '';
+
+            headerTitleText.textContent = getHeaderTitlePreview(data.title, data.subtitle, type);
+        } else {
+            headerTitleText.textContent = `New ${type.charAt(0).toUpperCase() + type.slice(1)}`;
         }
 
-        editorDiv.querySelectorAll('input, textarea, select').forEach(input => {
-            input.addEventListener('input', () => {
+        // Accordion Expand/Collapse Toggle
+        headerDiv.addEventListener('click', (e) => {
+            if (e.target.closest('.item-action-btn')) return;
+            editorDiv.classList.toggle('collapsed');
+        });
+
+        // Move Up / Move Down Handlers
+        editorDiv.querySelector('.move-up-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const prev = editorDiv.previousElementSibling;
+            if (prev) {
+                listContainer.insertBefore(editorDiv, prev);
+                triggerPreviewUpdate();
+            }
+        });
+
+        editorDiv.querySelector('.move-down-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const next = editorDiv.nextElementSibling;
+            if (next) {
+                listContainer.insertBefore(next, editorDiv);
+                triggerPreviewUpdate();
+            }
+        });
+
+        // Delete Handler
+        editorDiv.querySelector('.delete-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            editorDiv.remove();
+            triggerPreviewUpdate();
+        });
+
+        // Icon Select Modal Trigger
+        iconSelectTrigger.addEventListener('click', () => {
+            activeIconTargetItem = editorDiv;
+            iconModal.style.display = 'flex';
+        });
+
+        // Input live sync & header text update
+        [titleInput, subtitleInput].forEach(inp => {
+            inp.addEventListener('input', () => {
+                headerTitleText.textContent = getHeaderTitlePreview(titleInput.value, subtitleInput.value, type);
+            });
+        });
+
+        editorDiv.querySelectorAll('input, textarea').forEach(inp => {
+            inp.addEventListener('input', () => {
                 triggerPreviewUpdate();
             });
         });
@@ -457,6 +593,13 @@ document.addEventListener('DOMContentLoaded', () => {
             triggerPreviewUpdate();
         }
     };
+
+    function getHeaderTitlePreview(title, subtitle, type) {
+        if (title && subtitle) return `${title} @ ${subtitle}`;
+        if (title) return title;
+        if (subtitle) return subtitle;
+        return `New ${type.charAt(0).toUpperCase() + type.slice(1)}`;
+    }
 
     window.triggerPreviewUpdate = () => {
         clearTimeout(debounceTimer);

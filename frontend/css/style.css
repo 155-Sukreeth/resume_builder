@@ -389,11 +389,10 @@ input:focus, textarea:focus, select:focus {
 
 .list-item-editor {
     background: var(--sidebar-card-bg);
-    padding: 14px;
     border: 1px solid var(--sidebar-border);
     border-radius: 8px;
     margin-bottom: 12px;
-    position: relative;
+    overflow: hidden;
     transition: all 0.2s ease;
 }
 
@@ -405,38 +404,187 @@ input:focus, textarea:focus, select:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    padding: 12px 14px;
+    background: rgba(15, 23, 42, 0.4);
+    cursor: pointer;
+    user-select: none;
 }
 
-.item-title-label {
+.list-item-header:hover {
+    background: rgba(15, 23, 42, 0.7);
+}
+
+.item-header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 600;
     font-size: 0.85rem;
     color: #e2e8f0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.remove-btn {
+.item-header-title .item-icon-display {
+    color: #818cf8;
+    width: 18px;
+    text-align: center;
+}
+
+.item-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.item-action-btn {
     background: transparent;
     border: none;
-    color: #f87171;
+    color: var(--text-secondary);
     cursor: pointer;
-    padding: 4px;
+    padding: 4px 6px;
     border-radius: 4px;
+    font-size: 0.8rem;
     transition: all 0.2s;
 }
 
-.remove-btn:hover {
+.item-action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.item-action-btn.delete-btn:hover {
     background: rgba(239, 68, 68, 0.15);
     color: #ef4444;
 }
 
-.list-item-editor input, 
-.list-item-editor textarea,
-.list-item-editor select {
+.list-item-body {
+    padding: 14px;
+    border-top: 1px solid var(--sidebar-border);
+    display: block;
+}
+
+.list-item-editor.collapsed .list-item-body {
+    display: none;
+}
+
+.list-item-editor.collapsed .chevron-icon {
+    transform: rotate(-90deg);
+}
+
+.chevron-icon {
+    transition: transform 0.2s ease;
+}
+
+.icon-select-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    color: var(--input-text);
+    cursor: pointer;
+    font-size: 0.85rem;
     margin-bottom: 10px;
 }
-.list-item-editor input:last-child,
-.list-item-editor textarea:last-child {
-    margin-bottom: 0;
+
+.icon-select-trigger:hover {
+    border-color: var(--accent-indigo);
+}
+
+/* Icon Picker Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-dialog {
+    background: var(--sidebar-bg);
+    border: 1px solid var(--sidebar-border);
+    border-radius: 12px;
+    width: 480px;
+    max-width: 90vw;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--sidebar-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.modal-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.modal-body {
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1prop));
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.icon-option-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 6px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.2s ease;
+}
+
+.icon-option-btn span {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    text-align: center;
+    word-break: break-all;
+}
+
+.icon-option-btn:hover {
+    border-color: var(--accent-indigo);
+    background: rgba(99, 102, 241, 0.15);
+    transform: translateY(-2px);
 }
 
 .add-section-buttons {
