@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resume Builder</title>
-    <link rel="stylesheet" href="css/style.css?v=1.1">
+    <link rel="stylesheet" href="css/style.css?v=1.2">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -166,10 +166,111 @@
 
         <!-- Resume Preview Studio -->
         <div class="preview-container">
+            <!-- Zoom Toolbar -->
+            <div class="zoom-toolbar">
+                <button id="zoom-out-btn" class="zoom-btn" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+                <span id="zoom-level-text" class="zoom-level-text">100%</span>
+                <button id="zoom-in-btn" class="zoom-btn" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+                <button id="zoom-reset-btn" class="zoom-btn" title="Reset Zoom"><i class="fa-solid fa-rotate-left"></i></button>
+            </div>
+
+            <!-- Templates Drawer Trigger -->
+            <button id="toggle-drawer-btn" class="drawer-trigger-btn">
+                <i class="fa-solid fa-palette"></i> Templates & Theme
+            </button>
+
+            <!-- Preview Canvas -->
             <div class="preview-wrapper">
                 <iframe id="preview-iframe"></iframe>
             </div>
+
+            <!-- Right Collapsible Templates Drawer -->
+            <div id="template-drawer" class="template-drawer">
+                <div class="drawer-header">
+                    <h3 id="drawer-header-title"><i class="fa-solid fa-palette"></i> Choose Template</h3>
+                    <button id="close-drawer-btn" class="drawer-close-btn">&times;</button>
+                </div>
+                <div class="drawer-body">
+                    <!-- STEP 1: Template Selection View -->
+                    <div id="drawer-step-templates">
+                        <div class="drawer-section">
+                            <h4><i class="fa-solid fa-layer-group"></i> Available Templates</h4>
+                            <div class="template-cards-grid">
+                                <!-- Template Card 1 -->
+                                <div class="template-card active" data-template="modern">
+                                    <div class="template-card-header">
+                                        <span class="template-card-title"><i class="fa-solid fa-table-columns"></i> Modern Two-Column</span>
+                                        <span class="template-card-badge">ACTIVE</span>
+                                    </div>
+                                    <div class="template-card-preview">
+                                        <div class="template-preview-col" style="width: 32%; background: #0A5B5A;"></div>
+                                        <div class="template-preview-col" style="width: 68%; background: #ffffff;"></div>
+                                    </div>
+                                    <button class="btn btn-primary template-card-btn select-template-btn">
+                                        Customize Template <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Template Card 2 -->
+                                <div class="template-card" data-template="executive">
+                                    <div class="template-card-header">
+                                        <span class="template-card-title"><i class="fa-solid fa-heading"></i> Executive Classic</span>
+                                    </div>
+                                    <div class="template-card-preview" style="flex-direction: column;">
+                                        <div class="template-preview-col" style="width: 100%; height: 35%; background: #3b82f6;"></div>
+                                        <div class="template-preview-col" style="width: 100%; height: 65%; background: #ffffff;"></div>
+                                    </div>
+                                    <button class="btn btn-secondary template-card-btn select-template-btn">
+                                        Select & Customize <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Template Card 3 -->
+                                <div class="template-card" data-template="minimalist">
+                                    <div class="template-card-header">
+                                        <span class="template-card-title"><i class="fa-solid fa-file-lines"></i> Minimalist Clean</span>
+                                    </div>
+                                    <div class="template-card-preview">
+                                        <div class="template-preview-col" style="width: 100%; background: #ffffff;"></div>
+                                    </div>
+                                    <button class="btn btn-secondary template-card-btn select-template-btn">
+                                        Select & Customize <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Template Customization View -->
+                    <div id="drawer-step-customize" style="display: none;">
+                        <button id="back-to-templates-btn" class="back-btn">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Templates
+                        </button>
+                        
+                        <div class="drawer-section">
+                            <h4 id="customizing-template-name"><i class="fa-solid fa-sliders"></i> Modern Two-Column Styling</h4>
+                            
+                            <!-- Accent Color Scheme Picker -->
+                            <div class="form-group" style="margin-top: 15px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.8rem; color: var(--text-secondary);">
+                                    Color Palette Accent
+                                </label>
+                                <div class="color-palette-grid">
+                                    <button class="color-swatch-btn active" data-primary="#0A5B5A" data-accent="#1abfbf" style="background: #0A5B5A;" title="Teal Ocean"></button>
+                                    <button class="color-swatch-btn" data-primary="#4f46e5" data-accent="#818cf8" style="background: #4f46e5;" title="Indigo Modern"></button>
+                                    <button class="color-swatch-btn" data-primary="#059669" data-accent="#34d399" style="background: #059669;" title="Emerald Green"></button>
+                                    <button class="color-swatch-btn" data-primary="#9f1239" data-accent="#fb7185" style="background: #9f1239;" title="Royal Crimson"></button>
+                                    <button class="color-swatch-btn" data-primary="#1e293b" data-accent="#38bdf8" style="background: #1e293b;" title="Dark Charcoal"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+
+        <!-- Toast Notifications Container -->
+        <div id="toast-container" class="toast-container"></div>
     </div>
     
     <!-- Template for list items in editor -->

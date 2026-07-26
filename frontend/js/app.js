@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
         location: '',
         summary: '',
         skills: '',
+        primary_color: '#0A5B5A',
+        accent_color: '#1abfbf',
         sections: {
             experience: [],
             education: [],
@@ -46,6 +48,131 @@ document.addEventListener('DOMContentLoaded', () => {
         { class: 'fa-brands fa-docker', name: 'Docker' },
         { class: 'fa-brands fa-github', name: 'GitHub' }
     ];
+
+    // --- Toast Notification System ---
+    function showToast(message, type = 'info', duration = 3000) {
+        const toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) return;
+
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        let iconClass = 'fa-circle-info';
+        if (type === 'success') iconClass = 'fa-circle-check';
+        if (type === 'error') iconClass = 'fa-circle-exclamation';
+
+        toast.innerHTML = `<i class="fa-solid ${iconClass}"></i> <span>${escapeHtml(message)}</span>`;
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(10px)';
+            toast.style.transition = 'all 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
+    }
+
+    // --- Zoom Controller ---
+    let currentZoom = 1.0;
+    const previewIframe = document.getElementById('preview-iframe');
+    const zoomOutBtn = document.getElementById('zoom-out-btn');
+    const zoomInBtn = document.getElementById('zoom-in-btn');
+    const zoomResetBtn = document.getElementById('zoom-reset-btn');
+    const zoomLevelText = document.getElementById('zoom-level-text');
+
+    function applyZoom(zoom) {
+        currentZoom = Math.min(1.5, Math.max(0.5, zoom));
+        previewIframe.style.transform = `scale(${currentZoom})`;
+        zoomLevelText.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    zoomInBtn.addEventListener('click', () => applyZoom(currentZoom + 0.1));
+    zoomOutBtn.addEventListener('click', () => applyZoom(currentZoom - 0.1));
+    zoomResetBtn.addEventListener('click', () => applyZoom(1.0));
+
+    // --- Right Templates & Themes Drawer (2-Step Workflow) ---
+    const templateDrawer = document.getElementById('template-drawer');
+    const toggleDrawerBtn = document.getElementById('toggle-drawer-btn');
+    const closeDrawerBtn = document.getElementById('close-drawer-btn');
+    const drawerHeaderTitle = document.getElementById('drawer-header-title');
+    const drawerStepTemplates = document.getElementById('drawer-step-templates');
+    const drawerStepCustomize = document.getElementById('drawer-step-customize');
+    const backToTemplatesBtn = document.getElementById('back-to-templates-btn');
+    const customizingTemplateName = document.getElementById('customizing-template-name');
+    const templateCards = document.querySelectorAll('.template-card');
+    const colorSwatchBtns = document.querySelectorAll('.color-swatch-btn');
+
+    toggleDrawerBtn.addEventListener('click', () => {
+        templateDrawer.classList.toggle('open');
+    });
+
+    closeDrawerBtn.addEventListener('click', () => {
+        templateDrawer.classList.remove('open');
+    });
+
+    // Step 1: Select Template Card
+    templateCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const templateId = card.getAttribute('data-template');
+            const templateTitle = card.querySelector('.template-card-title').textContent.trim();
+
+            // Highlight Active Card
+            templateCards.forEach(c => {
+                c.classList.remove('active');
+                const badge = c.querySelector('.template-card-badge');
+                if (badge) badge.remove();
+                const btn = c.querySelector('.select-template-btn');
+                btn.className = 'btn btn-secondary template-card-btn select-template-btn';
+                btn.innerHTML = 'Select & Customize <i class="fa-solid fa-arrow-right"></i>';
+            });
+
+            card.classList.add('active');
+            const header = card.querySelector('.template-card-header');
+            const badge = document.createElement('span');
+            badge.className = 'template-card-badge';
+            badge.textContent = 'ACTIVE';
+            header.appendChild(badge);
+
+            const activeBtn = card.querySelector('.select-template-btn');
+            activeBtn.className = 'btn btn-primary template-card-btn select-template-btn';
+            activeBtn.innerHTML = 'Customize Template <i class="fa-solid fa-arrow-right"></i>';
+
+            resumeData.template_id = templateId;
+
+            // Transition to Step 2 (Customization Screen)
+            openCustomizationStep(templateTitle);
+            triggerPreviewUpdate();
+            showToast(`Selected ${templateTitle}! Customize colors below.`, 'info');
+        });
+    });
+
+    function openCustomizationStep(templateTitle) {
+        drawerStepTemplates.style.display = 'none';
+        drawerStepCustomize.style.display = 'block';
+        drawerHeaderTitle.innerHTML = `<i class="fa-solid fa-sliders"></i> Customize ${escapeHtml(templateTitle)}`;
+        customizingTemplateName.innerHTML = `<i class="fa-solid fa-swatchbook"></i> ${escapeHtml(templateTitle)} Styling`;
+    }
+
+    // Step 2: Back to Templates Button
+    backToTemplatesBtn.addEventListener('click', () => {
+        drawerStepCustomize.style.display = 'none';
+        drawerStepTemplates.style.display = 'block';
+        drawerHeaderTitle.innerHTML = `<i class="fa-solid fa-palette"></i> Choose Template`;
+    });
+
+    // Color Palette Selection inside Step 2
+    colorSwatchBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            colorSwatchBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            resumeData.primary_color = btn.getAttribute('data-primary');
+            resumeData.accent_color = btn.getAttribute('data-accent');
+            
+            triggerPreviewUpdate();
+            showToast('Color theme updated!', 'success');
+        });
+    });
 
     // --- Tab Navigation Setup ---
     const tabButtons = document.querySelectorAll('.tab-btn');
@@ -148,7 +275,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const iconGridContainer = document.getElementById('icon-grid-container');
     const closeIconModalBtn = document.getElementById('close-icon-modal-btn');
 
-    // Populate Icon Grid
     iconCatalog.forEach(iconItem => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -276,6 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('format-json-btn').addEventListener('click', () => {
         if (syncFromJsonToState()) {
             jsonTextarea.value = JSON.stringify(resumeData, null, 2);
+            showToast('JSON Formatted!', 'info');
         }
     });
 
@@ -293,6 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.appendChild(downloadAnchor);
         downloadAnchor.click();
         downloadAnchor.remove();
+        showToast('JSON file exported!', 'success');
     });
 
     importJsonBtn.addEventListener('click', () => {
@@ -311,9 +439,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderSkillTags();
                 updateJsonView();
                 triggerPreviewUpdate();
-                alert('JSON Resume data imported successfully!');
+                showToast('JSON Resume imported successfully!', 'success');
             } catch (err) {
-                alert('Error parsing JSON file: ' + err.message);
+                showToast('Error parsing JSON file: ' + err.message, 'error');
             }
         };
         reader.readAsText(file);
@@ -327,6 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderSkillTags();
         updateJsonView();
         triggerPreviewUpdate();
+        showToast('Sample data loaded!', 'info');
     });
 
     function fillSampleData(overwrite = true) {
@@ -341,6 +470,8 @@ document.addEventListener('DOMContentLoaded', () => {
             location: "San Francisco, CA",
             summary: "Innovative Senior Software Engineer with 7+ years of experience designing scalable microservices, cloud-native backend systems, and modern web applications. Passionate about system architecture, high-performance web APIs, and developer tooling.",
             skills: "Python, FastAPI, JavaScript, TypeScript, React, Node.js, Docker, Kubernetes, AWS, PostgreSQL, Redis, CI/CD, Git, GraphQL",
+            primary_color: "#0A5B5A",
+            accent_color: "#1abfbf",
             sections: {
                 experience: [
                     {
@@ -433,8 +564,8 @@ document.addEventListener('DOMContentLoaded', () => {
             body: JSON.stringify(resumeData)
         })
         .then(res => res.json())
-        .then(data => alert('Draft saved successfully!'))
-        .catch(err => alert('Failed to save draft.'));
+        .then(data => showToast('Draft saved successfully!', 'success'))
+        .catch(err => showToast('Failed to save draft.', 'error'));
     });
 
     // Export PDF button (Backend driven)
@@ -446,6 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const originalText = btn.innerHTML;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Exporting...';
         btn.disabled = true;
+        showToast('Generating PDF...', 'info');
 
         fetch('/api/export', {
             method: 'POST',
@@ -465,8 +597,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.appendChild(a);
             a.click();
             window.URL.revokeObjectURL(url);
+            showToast('PDF downloaded!', 'success');
         })
-        .catch(err => alert('Failed to export PDF: ' + err))
+        .catch(err => showToast('Failed to export PDF: ' + err.message, 'error'))
         .finally(() => {
             btn.innerHTML = originalText;
             btn.disabled = false;
@@ -537,13 +670,11 @@ document.addEventListener('DOMContentLoaded', () => {
             headerTitleText.textContent = `New ${type.charAt(0).toUpperCase() + type.slice(1)}`;
         }
 
-        // Accordion Expand/Collapse Toggle
         headerDiv.addEventListener('click', (e) => {
             if (e.target.closest('.item-action-btn')) return;
             editorDiv.classList.toggle('collapsed');
         });
 
-        // Move Up / Move Down Handlers
         editorDiv.querySelector('.move-up-btn').addEventListener('click', (e) => {
             e.stopPropagation();
             const prev = editorDiv.previousElementSibling;
@@ -562,20 +693,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Delete Handler
         editorDiv.querySelector('.delete-btn').addEventListener('click', (e) => {
             e.stopPropagation();
             editorDiv.remove();
             triggerPreviewUpdate();
         });
 
-        // Icon Select Modal Trigger
         iconSelectTrigger.addEventListener('click', () => {
             activeIconTargetItem = editorDiv;
             iconModal.style.display = 'flex';
         });
 
-        // Input live sync & header text update
         [titleInput, subtitleInput].forEach(inp => {
             inp.addEventListener('input', () => {
                 headerTitleText.textContent = getHeaderTitlePreview(titleInput.value, subtitleInput.value, type);
@@ -615,8 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             .then(res => res.text())
             .then(html => {
-                const iframe = document.getElementById('preview-iframe');
-                const doc = iframe.contentDocument || iframe.contentWindow.document;
+                const doc = previewIframe.contentDocument || previewIframe.contentWindow.document;
                 doc.open();
                 doc.write(html);
                 doc.close();
@@ -654,6 +781,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 input.value = resumeData[field];
             }
         });
+
+        // Set active color swatch if defined
+        if (resumeData.primary_color) {
+            colorSwatchBtns.forEach(btn => {
+                if (btn.getAttribute('data-primary') === resumeData.primary_color) {
+                    colorSwatchBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                }
+            });
+        }
 
         const titles = {
             experience: 'Experience',
