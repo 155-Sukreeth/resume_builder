@@ -582,7 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fetch('/api/export', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(resumeData)
+            body: JSON.stringify(getRenderPayload())
         })
         .then(response => {
             if (!response.ok) throw new Error('Network response was not ok');
@@ -672,6 +672,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Initialize Interactive Bullet Manager for description
         setupBulletsManager(editorDiv, data ? data.desc : '');
+        
+        // Visibility Toggle Handler (Hide/Show Item)
+        const toggleVisibilityBtn = editorDiv.querySelector('.toggle-visibility-btn');
+        const hiddenBadge = editorDiv.querySelector('.item-hidden-badge');
+        
+        function updateVisibilityUI(isHidden) {
+            editorDiv.dataset.hidden = isHidden;
+            if (isHidden) {
+                editorDiv.classList.add('item-hidden');
+                toggleVisibilityBtn.classList.add('is-hidden');
+                toggleVisibilityBtn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+                toggleVisibilityBtn.title = 'Item Hidden (Click to Show)';
+                if (hiddenBadge) hiddenBadge.style.display = 'inline-block';
+            } else {
+                editorDiv.classList.remove('item-hidden');
+                toggleVisibilityBtn.classList.remove('is-hidden');
+                toggleVisibilityBtn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+                toggleVisibilityBtn.title = 'Item Visible (Click to Hide)';
+                if (hiddenBadge) hiddenBadge.style.display = 'none';
+            }
+        }
+
+        updateVisibilityUI(Boolean(data && data.hidden));
+
+        toggleVisibilityBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isCurrentlyHidden = editorDiv.dataset.hidden === 'true';
+            updateVisibilityUI(!isCurrentlyHidden);
+            triggerPreviewUpdate();
+            showToast(!isCurrentlyHidden ? 'Item hidden from preview & PDF' : 'Item visible in preview & PDF', 'info');
+        });
 
         headerDiv.addEventListener('click', (e) => {
             if (e.target.closest('.item-action-btn')) return;
@@ -865,6 +896,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return `New ${type.charAt(0).toUpperCase() + type.slice(1)}`;
     }
 
+    function getRenderPayload() {
+        const clone = JSON.parse(JSON.stringify(resumeData));
+        if (clone.sections) {
+            Object.keys(clone.sections).forEach(secKey => {
+                if (Array.isArray(clone.sections[secKey])) {
+                    clone.sections[secKey] = clone.sections[secKey].filter(item => {
+                        return item && item.hidden !== true && item.hidden !== 'true';
+                    });
+                }
+            });
+        }
+        return clone;
+    }
+
     window.triggerPreviewUpdate = () => {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
@@ -872,10 +917,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 collectDynamicData();
             }
             
+            const payload = getRenderPayload();
+
             fetch('/api/render', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(resumeData)
+                body: JSON.stringify(payload)
             })
             .then(res => res.text())
             .then(html => {

@@ -396,6 +396,34 @@ input:focus, textarea:focus, select:focus {
     transition: all 0.2s ease;
 }
 
+.list-item-editor.item-hidden {
+    opacity: 0.55;
+    filter: grayscale(0.3);
+    border-style: dashed;
+    border-color: #64748b;
+}
+
+.list-item-editor.item-hidden .header-text-preview {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.item-hidden-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    margin-left: 6px;
+    text-decoration: none !important;
+}
+
+.item-action-btn.toggle-visibility-btn.is-hidden {
+    color: #f87171;
+}
+
 .list-item-editor:hover {
     border-color: #64748b;
 }
