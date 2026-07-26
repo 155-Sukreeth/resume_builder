@@ -700,6 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             const isCurrentlyHidden = editorDiv.dataset.hidden === 'true';
             updateVisibilityUI(!isCurrentlyHidden);
+            collectDynamicData();
             triggerPreviewUpdate();
             showToast(!isCurrentlyHidden ? 'Item hidden from preview & PDF' : 'Item visible in preview & PDF', 'info');
         });
@@ -948,7 +949,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 date: editor.querySelector('.item-date').value,
                 location: editor.querySelector('.item-location').value,
                 desc: editor.querySelector('.item-desc').value,
-                extra: editor.querySelector('.item-extra').value
+                extra: editor.querySelector('.item-extra').value,
+                hidden: editor.dataset.hidden === 'true'
             };
             if (item.title || item.subtitle || item.desc) {
                 if (!resumeData.sections[type]) resumeData.sections[type] = [];
