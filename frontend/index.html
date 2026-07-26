@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resume Builder</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=1.1">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -13,17 +13,47 @@
         <!-- Editor Sidebar -->
         <div class="editor-sidebar no-print">
             <div class="editor-header">
-                <h2>Resume Builder</h2>
+                <div class="brand-row">
+                    <h2><i class="fa-solid fa-file-invoice"></i> Resume Builder</h2>
+                    <button id="sample-data-btn" class="btn btn-secondary btn-sm" title="Load sample data to quickly test resume preview">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Sample Data
+                    </button>
+                </div>
+
+                <!-- Form vs JSON Mode Switcher -->
+                <div class="mode-switch-container">
+                    <button id="mode-form-btn" class="mode-btn active">
+                        <i class="fa-solid fa-pen-to-square"></i> Form Mode
+                    </button>
+                    <button id="mode-json-btn" class="mode-btn">
+                        <i class="fa-solid fa-code"></i> JSON Mode
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
                 <div class="header-actions">
-                    <button id="save-draft-btn" class="btn btn-secondary">Save Draft</button>
-                    <button id="export-pdf-btn" class="btn btn-primary">Export PDF (Backend)</button>
+                    <button id="export-json-btn" class="btn btn-secondary btn-sm" title="Export Resume Data as JSON file">
+                        <i class="fa-solid fa-file-export"></i> Export JSON
+                    </button>
+                    <button id="import-json-btn" class="btn btn-secondary btn-sm" title="Import Resume Data from JSON file">
+                        <i class="fa-solid fa-file-import"></i> Import JSON
+                    </button>
+                    <input type="file" id="json-file-input" accept=".json">
+
+                    <button id="save-draft-btn" class="btn btn-secondary btn-sm" title="Save current draft to server">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Draft
+                    </button>
+                    <button id="export-pdf-btn" class="btn btn-primary btn-sm" title="Generate and download PDF">
+                        <i class="fa-solid fa-file-pdf"></i> Export PDF
+                    </button>
                 </div>
             </div>
 
-            <div class="form-container">
+            <!-- Form Mode View -->
+            <div id="form-editor-view" class="form-container">
                 <!-- Basic Info -->
                 <section class="form-section">
-                    <h3>Basic Information</h3>
+                    <h3><i class="fa-solid fa-user"></i> Basic Information</h3>
                     <div class="form-group">
                         <label>Photo URL (Optional)</label>
                         <input type="text" id="photo-url" placeholder="https://example.com/photo.jpg" data-field="photo">
@@ -56,7 +86,7 @@
 
                 <!-- Summary -->
                 <section class="form-section">
-                    <h3>Summary</h3>
+                    <h3><i class="fa-solid fa-align-left"></i> Summary</h3>
                     <div class="form-group">
                         <textarea id="summary" rows="4" placeholder="Brief professional summary..." data-field="summary"></textarea>
                     </div>
@@ -64,7 +94,7 @@
 
                 <!-- Skills -->
                 <section class="form-section">
-                    <h3>Skills</h3>
+                    <h3><i class="fa-solid fa-code"></i> Skills</h3>
                     <p class="help-text">Enter skills separated by commas</p>
                     <div class="form-group">
                         <textarea id="skills" rows="3" placeholder="Python, JavaScript, React..." data-field="skills"></textarea>
@@ -75,18 +105,37 @@
                 <div id="dynamic-sections"></div>
 
                 <div class="add-section-buttons">
-                    <button class="btn btn-outline" onclick="addListSection('experience', 'Experience')">+ Add Experience</button>
-                    <button class="btn btn-outline" onclick="addListSection('education', 'Education')">+ Add Education</button>
-                    <button class="btn btn-outline" onclick="addListSection('projects', 'Project')">+ Add Project</button>
-                    <button class="btn btn-outline" onclick="addListSection('certifications', 'Certification')">+ Add Certification</button>
-                    <button class="btn btn-outline" onclick="addListSection('achievements', 'Achievement')">+ Add Achievement</button>
+                    <button class="btn btn-outline btn-sm" onclick="addListSection('experience', 'Experience')">+ Add Experience</button>
+                    <button class="btn btn-outline btn-sm" onclick="addListSection('education', 'Education')">+ Add Education</button>
+                    <button class="btn btn-outline btn-sm" onclick="addListSection('projects', 'Project')">+ Add Project</button>
+                    <button class="btn btn-outline btn-sm" onclick="addListSection('certifications', 'Certification')">+ Add Certification</button>
+                    <button class="btn btn-outline btn-sm" onclick="addListSection('achievements', 'Achievement')">+ Add Achievement</button>
+                </div>
+            </div>
+
+            <!-- JSON Mode View -->
+            <div id="json-editor-view" class="form-container" style="display: none;">
+                <div id="json-editor-container">
+                    <div class="json-toolbar">
+                        <span id="json-status" class="json-status-badge valid">
+                            <i class="fa-solid fa-check-circle"></i> Valid JSON
+                        </span>
+                        <div class="json-actions">
+                            <button id="format-json-btn" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-wand-magic"></i> Format JSON
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="json-textarea" spellcheck="false" placeholder="Paste or edit raw resume JSON here..."></textarea>
                 </div>
             </div>
         </div>
 
-        <!-- Resume Preview iframe -->
-        <div class="preview-container" style="padding: 0; background: #525659; overflow: hidden;">
-            <iframe id="preview-iframe" style="width: 100%; height: 100%; border: none; background: #525659;"></iframe>
+        <!-- Resume Preview Studio -->
+        <div class="preview-container">
+            <div class="preview-wrapper">
+                <iframe id="preview-iframe"></iframe>
+            </div>
         </div>
     </div>
     
@@ -97,7 +146,7 @@
                 <span class="item-title-label">Item</span>
                 <button class="remove-btn" onclick="this.closest('.list-item-editor').remove(); triggerPreviewUpdate();"><i class="fa-solid fa-trash"></i></button>
             </div>
-            <select class="item-icon" style="margin-bottom: 5px; width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ddd;">
+            <select class="item-icon" style="margin-bottom: 8px;">
                 <optgroup label="General">
                     <option value="">No Icon</option>
                     <option value="fa-solid fa-trophy">Trophy</option>
